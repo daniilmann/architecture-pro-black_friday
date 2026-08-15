@@ -1,69 +1,35 @@
-# MongoDB sharding, replication and Redis cache
+# pymongo-api
 
-Финальный стенд находится в директории `sharding-repl-cache` и включает:
+## Как запустить
 
-- два MongoDB-шарда, каждый в виде replica set из трёх узлов;
-- replica set из трёх config server и маршрутизатор `mongos`;
-- Redis для кеширования;
-- FastAPI-приложение из обязательного образа `kazhem/pymongo_api:1.0.0`.
-
-## Запуск
-
-Требуется установленный и запущенный Docker. Из корня проекта выполните:
+Запускаем mongodb и приложение
 
 ```shell
-cd sharding-repl-cache
+docker compose up -d
+```
+
+Заполняем mongodb данными
+
+```shell
 ./scripts/mongo-init.sh
 ```
 
-Скрипт сам запустит Docker Compose, создаст replica set, подключит шарды,
-включит шардирование `somedb.helloDoc` и добавит 1200 тестовых документов.
-Его можно безопасно запускать повторно.
+## Как проверить
 
-## Проверка
+### Если вы запускаете проект на локальной машине
 
-Убедитесь, что все сервисы имеют состояние `Up`:
+Откройте в браузере http://localhost:8080
 
-```shell
-docker compose ps
-```
+### Если вы запускаете проект на предоставленной виртуальной машине
 
-Проверьте JSON приложения:
-
-```shell
-curl --fail --silent http://localhost:8080/
-```
-
-В ответе должны присутствовать:
-
-- `"mongo_topology_type":"Sharded"`;
-- `"mongo_is_mongos":true`;
-- два шарда в поле `shards`;
-- коллекция `helloDoc` с 1200 документами;
-- `"cache_enabled":true` и `"status":"OK"`.
-
-В браузере откройте <http://localhost:8080/>. Swagger UI доступен по адресу
-<http://localhost:8080/docs>.
-
-Если проект запущен на удалённой виртуальной машине, вместо `localhost`
-используйте её публичный IP-адрес. Узнать его можно командой:
+Узнать белый ip виртуальной машины
 
 ```shell
 curl --silent http://ifconfig.me
 ```
 
-## Остановка
+Откройте в браузере http://<ip виртуальной машины>:8080
 
-Команды выполняются из директории `sharding-repl-cache`.
+## Доступные эндпоинты
 
-Остановить сервисы с сохранением данных:
-
-```shell
-docker compose down
-```
-
-Остановить сервисы и удалить данные MongoDB и Redis:
-
-```shell
-docker compose down --volumes
-```
+Список доступных эндпоинтов, swagger http://<ip виртуальной машины>:8080/docs

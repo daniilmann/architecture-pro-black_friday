@@ -1,48 +1,23 @@
 services:
   mongodb1:
+    container_name: mongodb1
     image: dh-mirror.gitverse.ru/mongo:latest
     volumes:
       - mongodb1_data_container:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
-  redis:
-    image: redis:7.2-alpine
-    volumes:
-      - redis_data_container:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
 
   pymongo_api:
-    image: kazhem/pymongo_api:1.0.0
-    platform: linux/amd64
+    container_name: pymongo_api
+    build: 
+      context: api_app
+      dockerfile: Dockerfile
     depends_on:
-      mongodb1:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+      - mongodb1
     ports:
-      - "8080:8080"
+      - 8080:8080
     environment:
       MONGODB_URL: "mongodb://mongodb1"
       MONGODB_DATABASE_NAME: "somedb"
-      REDIS_URL: "redis://redis:6379"
-    healthcheck:
-      test:
-        - CMD
-        - python
-        - -c
-        - import urllib.request; urllib.request.urlopen('http://localhost:8080/', timeout=3)
-      interval: 5s
-      timeout: 4s
-      retries: 20
+
 
 volumes:
   mongodb1_data_container:
-  redis_data_container:
